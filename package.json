@@ -10,7 +10,6 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx server/index.ts --dev",
     "build": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build",
-    "pack:ecs": "pnpm build && node deploy/pack.mjs",
     "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "test": "node --import tsx --test test/*.test.ts",
     "runner": "node --env-file-if-exists=.env --import tsx server/runner.ts",

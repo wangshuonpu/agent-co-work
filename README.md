@@ -2,10 +2,6 @@
 
 用群聊组织多人和多个 Agent 的本机协作平台。React、TypeScript 和 Vite 提供网页，Node.js、SQLite 和 Claude Agent SDK 提供本机服务。
 
-## 阿里云 ECS 部署
-
-本机运行 `pnpm pack:ecs`，将 `release/` 下的压缩包和校验文件上传到 Linux ECS。参见 [部署与升级](deploy/README.md)，包括 systemd 守护、SSH 隧道、HTTPS、首次邀请、数据库迁移和 Runner 连接。
-
 ## 启动
 
 需要 Node.js 24 或更新版本，以及 `package.json` 指定的 pnpm 版本。在项目根目录运行：
