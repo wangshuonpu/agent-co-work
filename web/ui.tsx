@@ -7,7 +7,7 @@ import { remarkGfmTables } from './remark-gfm-tables.js';
 export const roleName = (role: string) => role === 'admin' ? '管理员' : '成员';
 
 export function Logo() {
-  return <div className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /><span /></span><span>TA Co-Worker</span></div>;
+  return <div className="brand"><span className="brand-mark" aria-hidden="true"><span /><span /><span /></span><span>AI Co-Worker</span></div>;
 }
 
 export function Avatar({ name, agent = false, role }: { name: string; agent?: boolean; role?: 'lead' | 'worker' }) {
