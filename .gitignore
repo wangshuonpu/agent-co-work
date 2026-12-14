@@ -1,0 +1,11 @@
+node_modules/
+.pnpm-store/
+dist/
+data/
+.env
+.DS_Store
+/release/
+.env.*
+!.env.example
+*.sqlite*
+runner.json

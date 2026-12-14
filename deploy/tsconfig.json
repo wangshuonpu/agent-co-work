@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noEmitOnError": true,
+    "rootDir": ".."
+  },
+  "include": ["../server/**/*.ts", "../shared/**/*.ts"],
+  "exclude": ["../server/runner.ts"]
+}
