@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import type { Agent, AuthMode, LiveReply, Person, Room, RoomRunnerStatus, RoomSnapshot, RunnerDevice, Skill, Step, Team, Tool } from '../shared/contracts.js';
 import { AccessDrawer, InviteLogin } from './access.js';
-import { ApiError, readEvents, request } from './client.js';
+import { ApiError, playground, readEvents, request } from './client.js';
 import { LibraryDrawer } from './file-library.js';
 import { MyRunners, RoomRunners, deviceState, useRunnerPoll } from './runner-status.js';
 import { RoomChat, RoomSidebar, type SideTab } from './room.js';
@@ -19,13 +19,14 @@ import './style.css';
 type Runtime = 'sdk' | 'cli' | 'demo';
 type Identity = { token: string; person: Person };
 type AppSetup = SetupAction | { kind: 'library' } | { kind: 'accounts' } | { kind: 'devices' };
+const storage = playground ? null : window.sessionStorage;
 const tokenKey = 'cowork-demo-token';
 
 function Login({ people, onChoose, error, busy, runtime }: {
   people: Person[]; onChoose: (person: Person) => void; error: string; busy: boolean; runtime?: Runtime;
 }) {
   return <div className="identity-page">
-    <header className="identity-header"><Logo /><span>{runtime === 'demo' ? '本机 · 演示模式' : '本机实例'}</span></header>
+    <header className="identity-header"><Logo /><span>{playground ? '在线演示' : runtime === 'demo' ? '本机 · 演示模式' : '本机实例'}</span></header>
     <main className="identity-main">
       <section className="identity-intro">
         <div className="identity-rule" />
@@ -34,7 +35,7 @@ function Login({ people, onChoose, error, busy, runtime }: {
       </section>
       <section className="identity-selector" aria-labelledby="choose-heading">
         <h2 id="choose-heading">选择身份</h2>
-        <p>本机试用，选择人员即可进入。</p>
+        <p>{playground ? '切换演示身份，继续当前协作。' : '本机试用，选择人员即可进入。'}</p>
         <FormError error={error} />
         {!people.length && !error && <p className="muted">正在读取人员…</p>}
         <div className="identity-options">
@@ -84,7 +85,7 @@ function App() {
   const liveTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const resetIdentity = useCallback(() => {
-    sessionStorage.removeItem(tokenKey);
+    storage?.removeItem(tokenKey);
     setToken('');
     setPerson(null);
     setActiveRoom(null);
@@ -108,22 +109,23 @@ function App() {
       const health = await request<{ authMode: AuthMode; runtime: Runtime }>('/health', '', options);
       setRuntime(health.runtime);
       if (health.authMode === 'invite') {
-        sessionStorage.removeItem(tokenKey);
+        storage?.removeItem(tokenKey);
         try { setPerson(await request<Person>('/identity', '', options)); }
         catch (cause) { if (!(cause instanceof ApiError && cause.status === 401)) throw cause; }
         setAuthMode('invite');
         return;
       }
       setAuthMode('demo');
-      setPeople(await request<Person[]>('/people', '', options));
-      const saved = sessionStorage.getItem(tokenKey);
+      const available = await request<Person[]>('/people', '', options);
+      setPeople(available);
+      const saved = playground ? available[0]?.id : storage?.getItem(tokenKey);
       if (!saved) return;
       try {
         const current = await request<Person>('/identity', saved, options);
         setToken(saved);
         setPerson(current);
       } catch (cause) {
-        if (cause instanceof ApiError && cause.status === 401) sessionStorage.removeItem(tokenKey);
+        if (cause instanceof ApiError && cause.status === 401) storage?.removeItem(tokenKey);
         else throw cause;
       }
     }
@@ -162,7 +164,7 @@ function App() {
     setShowNavigation(false);
     setShowPanel(false);
     setDockedBannerIds(new Set());
-    if (roomId && person) sessionStorage.setItem(`cowork-room-${person.id}`, roomId);
+    if (roomId && person) storage?.setItem(`cowork-room-${person.id}`, roomId);
   }, [person]);
 
   const markRoomRead = useCallback(async (roomId: string, seq?: number) => {
@@ -192,7 +194,7 @@ function App() {
     setTools(allTools);
     setRooms(allRooms);
     if (!currentRoom.current && allRooms.length) {
-      const last = sessionStorage.getItem(`cowork-room-${person.id}`);
+      const last = storage?.getItem(`cowork-room-${person.id}`);
       chooseRoom(allRooms.find((room) => room.id === last)?.id ?? allRooms[0].id);
     }
   }, [person, token, chooseRoom]);
@@ -298,7 +300,7 @@ function App() {
     setError('');
     try {
       const identity = await request<Identity>('/identity', '', { method: 'POST', value: { personId: item.id } });
-      sessionStorage.setItem(tokenKey, identity.token);
+      storage?.setItem(tokenKey, identity.token);
       setToken(identity.token);
       setPerson(identity.person);
     } catch (cause) {
@@ -516,8 +518,8 @@ function App() {
             {snapshot && <p>{snapshot.members.length} 位成员 · {snapshot.room.teamName}</p>}</div></>
             : <h1>工作台</h1>}
         </div>
-        {runtime === 'demo' && <span className="connect-status demo-status">演示模式</span>}
-        {activeRoom && <span className="connect-status"><i className={connection ? 'online' : ''} />{connection ? '已连接' : '连接中'}</span>}
+        {!playground && runtime === 'demo' && <span className="connect-status demo-status">演示模式</span>}
+        {!playground && activeRoom && <span className="connect-status"><i className={connection ? 'online' : ''} />{connection ? '已连接' : '连接中'}</span>}
         {hasRoom && <button className="button secondary small" onClick={() => openRoom({ kind: 'logs' })}>
           <Activity size={15} />Agent 日志</button>}
         {snapshot && person.role === 'admin' && <button ref={roomDeleteTriggerRef} type="button" className="icon-button room-delete-button" title="删除群聊" aria-label="删除群聊"
@@ -542,6 +544,11 @@ function App() {
         {hasRoom && <button className="icon-button detail-toggle" title="群聊详情" aria-label="群聊详情"
           onClick={() => { setHideDetails((current) => window.innerWidth > 760 ? !current : false); setShowPanel((current) => !current); }}><PanelRight size={19} /></button>}
       </header>
+      {playground && <aside className="playground-bar">
+        <strong>在线演示</strong>
+        <span>模拟回复 · 数据仅在本页有效</span>
+        <button onClick={() => { if (window.confirm('清空本页的演示数据，恢复初始场景？')) window.location.reload(); }}>重置</button>
+      </aside>}
       {snapshot && bannerPlan && <TaskDagBanner plan={bannerPlan} plans={activeBannerPlans} agents={snapshot.agents} members={snapshot.members}
         onSelectPlan={showPlan} onStep={focusBannerStep} onMinimize={dockToPanel} />}
       <FormError error={error} />

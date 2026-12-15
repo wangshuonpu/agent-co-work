@@ -2,7 +2,30 @@
 
 用群聊组织多人和多个 Agent 的本机协作平台。React、TypeScript 和 Vite 提供网页，Node.js、SQLite 和 Claude Agent SDK 提供本机服务。
 
-## 启动
+## GitHub Pages 在线演示
+
+静态演示版复用完整版的界面，打开即以 varsha 进入「夜间模式迭代」群。点击任务卡的「查看详情」→「开始执行」，审核产品经理提交的需求。可以打回并填写修改意见，对比新旧版本。通过后，前端和客户端并行交付方案，测试工程师汇总验收清单。
+
+也可以发送 `@项目经理 设计书架分类功能` 新建任务，或从左下角切换身份。回复和产物由固定模板生成。演示不调用模型、MCP 或 Runner，不需要 API Key 或后端。所有修改和文件只保留在当前页面，刷新或点击「重置」即可回到初始场景。不同访客之间不共享数据。
+
+### 本地体验
+
+安装 Node.js 24 和项目指定的 pnpm 后执行：
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev:demo
+```
+
+`pnpm test:demo` 运行演示测试。使用 `pnpm build:demo` 和 `pnpm preview:demo` 可预览静态产物。演示构建通过 `demo/vite.config.ts` 将前端请求和事件订阅切换到浏览器内的模拟实现，不读取项目的 .env 文件。完整版仍使用 `web/client.ts` 访问 Node.js 服务。
+
+### 发布到 GitHub Pages
+
+1. 在仓库的 Settings → Pages → Build and deployment 中，将 Source 设为 GitHub Actions。
+2. 将包含 `.github/workflows/pages.yml` 的变更推送到 `main`。也可以在 Actions → GitHub Pages demo 中选中 `main`，手动运行工作流。
+3. 在工作流的 deploy 任务中查看发布地址。每次推送到 `main` 都会重新测试、构建并发布，仅上传 `dist-demo/`。
+
+## 完整版启动
 
 需要 Node.js 24 或更新版本，以及 `package.json` 指定的 pnpm 版本。在项目根目录运行：
 

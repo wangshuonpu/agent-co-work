@@ -9,6 +9,10 @@
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --import tsx server/index.ts --dev",
+    "dev:demo": "vite --config demo/vite.config.ts",
+    "build:demo": "tsc --noEmit -p demo/tsconfig.json && vite build --config demo/vite.config.ts",
+    "preview:demo": "vite preview --config demo/vite.config.ts",
+    "test:demo": "node --import tsx --test demo/*.test.ts",
     "build": "node ./node_modules/typescript/bin/tsc --noEmit && node ./node_modules/vite/bin/vite.js build",
     "start": "node --env-file-if-exists=.env --import tsx server/index.ts",
     "test": "node --import tsx --test test/*.test.ts",

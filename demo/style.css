@@ -1,0 +1,25 @@
+.playground-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px;
+  background: var(--wash);
+  border-bottom: 1px solid var(--blue-line);
+  color: var(--blue);
+  font-size: 12px;
+}
+.playground-bar span { color: var(--ink-2); }
+.playground-bar button {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--blue);
+  padding: 4px;
+  white-space: nowrap;
+}
+.playground-bar button:hover { text-decoration: underline; }
+@media (max-width: 560px) {
+  .playground-bar { padding: 5px 10px; gap: 6px; }
+  .playground-bar strong { white-space: nowrap; }
+  .conversation-header .header-hash { display: none; }
+}

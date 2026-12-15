@@ -1,5 +1,7 @@
 import type { LiveReply } from '../shared/contracts.js';
 
+export const playground = false;
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
